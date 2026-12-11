@@ -14,6 +14,9 @@ def mcp(c, method, params):
     assert r.status_code == 200, r.text
     return r.json()["result"]
 
+def test_home(c):
+    r = c.get("/"); assert r.status_code == 200 and "text/html" in r.headers["content-type"] and "/mcp" in r.text
+
 def test_search(c):
     r = c.get("/search", params={"q": "naval systems DRDO"}).json()
     assert r["search_mode"] == "hybrid" and r["results"][0]["id"] == "LS16-S10-STARRED-360"

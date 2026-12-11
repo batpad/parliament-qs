@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parliament questions search</title>
+<meta name="description" content="Search questions MPs asked in the Lok Sabha and Rajya Sabha, and the answers, or connect them to your AI agent.">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111613);--ink:light-dark(#17201b,#e6ece8);--dim:light-dark(#56625b,#a3b0a8);--line:light-dark(#d9dfdb,#323b36);--soft:light-dark(#f1f5f2,#1b221e);--ls:light-dark(#0c6b41,#5fc894);--rs:light-dark(#a3182e,#ff8b98);--band:#0b5033}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif}
+.in{max-width:860px;margin:auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:20px 0 28px}
+header a{color:#fff}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 20px;font-size:15px}
+.top nav{display:flex;gap:18px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:32px 0 10px;letter-spacing:-.02em;text-wrap:balance}
+header p{margin:0 0 20px;max-width:62ch}
+h2{font-size:26px;line-height:1.2;margin:0 0 10px}
+input,select,button{font:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;width:100%}
+button{cursor:pointer;width:auto;flex:none}
+:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.bar{display:flex;gap:8px}
+#go{background:#f0b429;border-color:#f0b429;color:#17201b;font-weight:650;padding-inline:22px}
+details.f{margin-top:12px}
+summary{cursor:pointer;padding:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px 12px}
+.grid label{font-size:14px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;padding-top:24px;align-items:center}
+.ex button{font-size:15px;border-radius:22px;background:var(--soft)}
+#status{margin:24px 0 0;color:var(--dim)}
+#status.err{color:var(--rs)}
+#status:empty{display:none}
+#list{list-style:none;margin:0;padding:0}
+#list>li{border-bottom:1px solid var(--line);padding:20px 0}
+h3{margin:0 0 2px;font-size:18px;line-height:1.35}
+h3 button{all:unset;cursor:pointer;color:var(--ls);overflow-wrap:anywhere}
+h3 button:hover{text-decoration:underline}
+h3 button:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.meta{font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+.LS,.RS{font-weight:650}.LS{color:var(--ls)}.RS{color:var(--rs)}
+.snip{margin:8px 0 0;overflow-wrap:anywhere}
+.full{margin-top:14px;padding:4px 16px 16px;background:var(--soft);border-radius:6px}
+.full h4{margin:14px 0 4px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;align-items:center}
+a{color:var(--ls)}
+#more{margin-top:20px}
+#connect{margin-top:48px;padding:40px 0;background:var(--soft)}
+.copy{display:flex;gap:8px;align-items:stretch;margin:8px 0 20px}
+pre{flex:1;margin:0;padding:11px 12px;overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#connect h3{margin-top:22px}
+#connect p{margin:4px 0}
+footer{padding:28px 0 40px;font-size:15px;color:var(--dim)}
+footer p{margin:0 0 10px;max-width:72ch}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><strong>Parliament questions</strong><nav><a href="#connect">Connect an agent</a><a href="/docs">API</a></nav></div>
+  <h1>Search what MPs asked, and what the government answered</h1>
+  <p>Lok Sabha questions from July 2015 to April 2026, and Rajya Sabha questions from July 1995 to April 2025.</p>
+  <form id="form" role="search">
+    <div class="bar"><input id="q" name="q" type="search" maxlength="2000" aria-label="Search questions and answers" placeholder="Topic, scheme, place…" autocomplete="off"><button id="go">Search</button></div>
+    <details class="f" id="filters"><summary>Filters</summary><div class="grid">
+      <label>House<select id="house" name="house"><option value="">Both houses</option><option value="LS">Lok Sabha</option><option value="RS">Rajya Sabha</option></select></label>
+      <label>Ministry<select id="ministry" name="ministry"><option value="">All ministries</option></select></label>
+      <label>Asked by<input id="member" name="member" maxlength="100" placeholder="MP's name"></label>
+      <label>From<input id="date_from" name="date_from" type="date"></label>
+      <label>To<input id="date_to" name="date_to" type="date"></label>
+      <label>Type<select id="type" name="type"><option value="">Any</option><option value="starred">Starred (oral answer)</option><option value="unstarred">Unstarred (written answer)</option></select></label>
+    </div></details>
+  </form>
+</div></header>
+
+<main>
+  <div class="in">
+    <div class="ex" id="examples"><span>Try:</span></div>
+    <p id="status" role="status"></p>
+    <ol id="list"></ol>
+    <button id="more" hidden>Show more results</button>
+  </div>
+
+  <section id="connect"><div class="in">
+    <h2>Connect your AI agent</h2>
+    <p>Your agent can search the questions, read full answers and count them. Add this MCP server address to it. There is no login or key.</p>
+    <div class="copy"><pre>https://parliament-qs.whydidweevendothis.com/mcp</pre></div>
+
+    <h3>Claude on the web or desktop</h3>
+    <p>In Settings, open Connectors, choose “Add custom connector”, and paste the address.</p>
+    <h3>Claude Code</h3>
+    <div class="copy"><pre>claude mcp add --transport http parliament https://parliament-qs.whydidweevendothis.com/mcp</pre></div>
+    <h3>Codex</h3>
+    <div class="copy"><pre>codex mcp add parliament --url https://parliament-qs.whydidweevendothis.com/mcp</pre></div>
+    <h3>Cursor</h3>
+    <p>Add this to <code>~/.cursor/mcp.json</code>:</p>
+    <div class="copy"><pre>{"mcpServers": {"parliament": {"url": "https://parliament-qs.whydidweevendothis.com/mcp"}}}</pre></div>
+    <h3>Any other agent</h3>
+    <p>Add a remote MCP server with the “streamable HTTP” transport and no authentication.</p>
+    <h3>Then ask it something</h3>
+    <p>“What has the government told Parliament about groundwater contamination in Punjab since 2018? Link the original answers.”</p>
+  </div></section>
+</main>
+
+<footer><div class="in">
+  <p>Built on the <a href="https://parliament-questions.pages.dev">Parliament Questions Repository</a> by Piyush Zaware, who brought together, cleaned and tagged these records. Text: Lok Sabha from <a href="https://huggingface.co/datasets/opensansad/lok-sabha-qa">OpenSansad</a> by Sammit Jain (CC BY 4.0), Rajya Sabha from <a href="https://huggingface.co/datasets/anudit/rajyasabha-qa">anudit/rajyasabha-qa</a> (MIT).</p>
+  <p>This is an unofficial archive. Text is extracted automatically from PDFs, and about a third of Rajya Sabha questions have no text. Check anything important against <a href="https://sansad.in">sansad.in</a>.</p>
+  <p><a href="https://github.com/batpad/parliament-qs">Source code</a></p>
+</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id), form = $('form'), FIELDS = ['q','house','ministry','member','date_from','date_to','type'];
+// Everything from the API goes in as text, never as HTML.
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e };
+const HOUSE = {LS: 'Lok Sabha', RS: 'Rajya Sabha'};
+const day = s => new Date(s + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+let seq = 0, limit = 10, shown = location.search;
+
+async function api(path) {
+  let r;
+  try { r = await fetch(path) } catch { throw Error('Could not reach the server. Check your connection and try again.') }
+  if (r.ok) return r.json();
+  if (r.status === 429) throw Error('Too many searches at once. Wait a minute and try again.');
+  if (r.status === 422) throw Error('Something in the search or filters isn’t valid. Check the dates and try again.');
+  let d; try { d = (await r.json()).detail } catch {}
+  throw Error(typeof d === 'string' ? d : 'The search failed. Try again in a moment.');
+}
+
+function say(text, err) { $('status').textContent = text; $('status').className = err ? 'err' : '' }
+function params() { const p = new URLSearchParams(); for (const f of FIELDS) { const v = $(f).value.trim(); if (v) p.set(f, v) } return p }
+
+async function search() {
+  const mine = ++seq, p = params();
+  $('examples').hidden = true; $('more').hidden = true; say('Searching…');
+  p.set('limit', limit);
+  try {
+    const d = await api('/search?' + p);
+    if (mine !== seq) return;
+    const n = d.results.length;
+    $('list').replaceChildren(...d.results.map(item));
+    say(!n ? 'No questions found. Try other words or fewer filters.'
+      : (p.has('q') ? `Best ${n} ${n === 1 ? 'match' : 'matches'}` : `Newest ${n}`) + (p.has('q') && (d.search_mode || '').startsWith('keyword') ? ', by keyword only: search by meaning is unavailable right now' : ''));
+    $('more').hidden = n < limit || limit >= 50;
+  } catch (e) { if (mine === seq) { $('list').replaceChildren(); say(e.message, true) } }
+}
+
+function item(r) {
+  const btn = el('button', {type: 'button', textContent: r.subject}), full = el('div', {className: 'full', hidden: true});
+  btn.setAttribute('aria-expanded', 'false');
+  let state = '';
+  btn.onclick = async () => {
+    full.hidden = !full.hidden; btn.setAttribute('aria-expanded', String(!full.hidden));
+    if (full.hidden || state) return;
+    state = 'loading'; full.textContent = 'Loading…';
+    try { show(full, await api('/questions/' + encodeURIComponent(r.id))); state = 'done' }
+    catch (e) { full.textContent = e.message; state = '' }
+  };
+  const asked = r.members.slice(0, 3).join(', ') + (r.members.length > 3 ? ` and ${r.members.length - 3} more` : '');
+  // the snippet opens with a line repeating the subject; tables arrive as | pipes |
+  const snip = (r.snippet || '').replace(/^[^\n]* \| [^\n]*\n/, '').replace(/[|#\s]+|-{3,}/g, ' ').replace(/\s+/g, ' ').trim();
+  const li = el('li', {}, el('h3', {}, btn),
+    el('div', {className: 'meta'}, el('span', {className: r.house, textContent: HOUSE[r.house] || r.house}), [' ' + day(r.date), r.ministry, asked && 'asked by ' + asked].filter(Boolean).join(' · ')));
+  if (!r.has_text) li.append(el('p', {className: 'snip meta', textContent: 'No text in the source, only these details.'}));
+  else if (snip) li.append(el('p', {className: 'snip', textContent: snip.length > 280 ? snip.slice(0, 280).replace(/\s\S*$/, '') + '…' : snip}));
+  li.append(full); return li;
+}
+
+function show(box, d) {
+  box.replaceChildren();
+  const part = (title, text) => { if (text) box.append(el('h4', {textContent: title}), el('div', {className: 'txt', textContent: text})) };
+  if (d.missing_text) part('Text', d.missing_text);
+  part('Question', d.question_text); part('Answer', d.answer_text);
+  const links = el('div', {className: 'links'});
+  let page = 1;
+  if (d.answer_pages > 1) {
+    const b = el('button', {type: 'button', textContent: 'Show more of the answer'}), out = box.lastElementChild;
+    b.onclick = async () => {
+      b.disabled = true;
+      try { out.append((await api(`/questions/${encodeURIComponent(d.id)}?page=${page + 1}`)).answer_text); if (++page >= d.answer_pages) b.remove(); else b.textContent = 'Show more of the answer' }
+      catch { b.textContent = 'Could not load more. Try again' }
+      b.disabled = false;
+    };
+    links.append(b);
+  }
+  if (/^https:\/\//.test(d.pdf_url || '')) links.append(el('a', {href: d.pdf_url, target: '_blank', rel: 'noopener', textContent: 'Original PDF'}));
+  links.append(el('span', {className: 'meta', textContent: d.id})); box.append(links);
+}
+
+function go() { const s = params().toString(); history.pushState(null, '', s ? '/?' + s : '/'); shown = location.search; limit = 10; search() }
+function ministry(name) { const s = $('ministry'); if (name && ![...s.options].some(o => o.value === name)) s.add(new Option(name, name)); s.value = name }
+function restore() {
+  shown = location.search;
+  const p = new URLSearchParams(location.search);
+  for (const f of FIELDS) if (f === 'ministry') ministry(p.get(f) || ''); else $(f).value = p.get(f) || '';
+  if (FIELDS.some(f => f !== 'q' && p.get(f))) $('filters').open = true;
+  limit = 10;
+  if (FIELDS.some(f => p.get(f))) search();
+  else { seq++; $('list').replaceChildren(); $('more').hidden = true; $('examples').hidden = false; say('') }
+}
+
+form.onsubmit = e => { e.preventDefault(); go() };
+$('more').onclick = () => { limit = limit < 25 ? 25 : 50; search() };
+addEventListener('popstate', () => { if (location.search !== shown) restore() });
+for (const t of ['metro rail delays in Pune', 'air pollution and stubble burning', 'farmer suicides compensation', 'किसान']) {
+  $('examples').append(el('button', {type: 'button', textContent: t, onclick: () => { $('q').value = t; go() }}));
+}
+for (const pre of document.querySelectorAll('.copy pre')) {
+  const b = el('button', {type: 'button', textContent: 'Copy'});
+  b.onclick = async () => { try { await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copied' } catch { getSelection().selectAllChildren(pre); b.textContent = 'Selected' } setTimeout(() => b.textContent = 'Copy', 1500) };
+  pre.after(b);
+}
+api('/filters').then(d => { const s = $('ministry'), cur = s.value;
+  s.replaceChildren(s.options[0], ...d.ministry.map(m => m.name).sort().map(n => new Option(n, n))); ministry(cur) }).catch(() => {});
+restore();
+}
+</script>
+</body>
+</html>

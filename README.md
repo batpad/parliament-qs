@@ -47,7 +47,7 @@ One-time, with sudo, from your own account. Point `parliament-qs.whydidweevendot
     claude mcp add --transport http parliament https://parliament-qs.whydidweevendothis.com/mcp
     curl 'https://parliament-qs.whydidweevendothis.com/search?q=metro+pune&date_from=2020-01-01'
 
-REST docs are at `/docs`. In claude.ai, add the `/mcp` URL as a custom connector.
+The homepage (`app/index.html`) has a search box and instructions for connecting an agent. REST docs are at `/docs`. In claude.ai, add the `/mcp` URL as a custom connector.
 
 | MCP tool | REST |
 |---|---|

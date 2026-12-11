@@ -1,9 +1,10 @@
 from contextlib import asynccontextmanager
 from datetime import date
+from pathlib import Path
 from typing import Annotated
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 import psycopg, psycopg_pool
 from mcp.server.transport_security import TransportSecuritySettings
 from app import queries as q
@@ -26,6 +27,9 @@ S = Annotated[str | None, Query(max_length=100)]
 async def slow(*_): return JSONResponse({"detail": "Query took too long; try narrower filters."}, 503)
 @app.exception_handler(psycopg_pool.PoolTimeout)
 async def busy(*_): return JSONResponse({"detail": "Server busy; try again shortly."}, 503)
+
+@app.get("/", include_in_schema=False)
+async def home(): return FileResponse(Path(__file__).parent / "index.html", headers={"Cache-Control": "no-cache"})
 
 @app.get("/search")
 async def search(q_: Annotated[str | None, Query(alias="q", max_length=2000)] = None, house: q.House | None = None, ministry: S = None, date_from: date | None = None, date_to: date | None = None,
