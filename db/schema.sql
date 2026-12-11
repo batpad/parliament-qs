@@ -1,4 +1,4 @@
--- Run as role pq. Metadata and long text are kept apart so filtering stays fast.
+-- Run as role parliament. Metadata and long text are kept apart so filtering stays fast.
 CREATE TABLE IF NOT EXISTS questions (
   id text PRIMARY KEY, house text NOT NULL, lok int, session int, qno int, qtype text, date date NOT NULL,
   subject text NOT NULL, ministry text, ministry_original text, members text[] NOT NULL, members_text text NOT NULL,

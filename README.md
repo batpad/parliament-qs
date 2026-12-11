@@ -8,37 +8,44 @@ Lok Sabha (Jul 2015 – Apr 2026) and Rajya Sabha (Jul 1995 – Apr 2025) questi
 
 ## 1. Set up the server
 
-    git clone <this repo> ~/parliament-qs && cd ~/parliament-qs
-    bash deploy/check_server.sh        # read-only
-    sudo bash deploy/setup.sh          # installs to /opt/parliament-qs; safe to re-run
+Setup is the only part that needs sudo. The code must be in `/srv/parliament-qs`:
 
-To update later: `git pull && sudo bash deploy/setup.sh`.
+    sudo git clone https://github.com/batpad/parliament-qs.git /srv/parliament-qs
+    bash /srv/parliament-qs/deploy/check_server.sh      # read-only
+    sudo bash /srv/parliament-qs/deploy/setup.sh        # safe to re-run
+
+This creates two users. `parliament` owns the code, data and database, and runs all the scripts. `pq_app` only runs the two services, with read-only access.
 
 ## 2. Load the data
 
+Switch to the `parliament` user; nothing else in this step needs sudo:
+
+    sudo -iu parliament
+    cd /srv/parliament-qs
+
 Use `tmux`, as some steps are long. Every step can be re-run.
 
-    sudo pq-run pipeline/01_download.py       # 1.3 GB
-    sudo pq-run pipeline/02_normalise.py      # writes /opt/parliament-qs/data/questions.csv.gz and report.json
-    sudo pq-run pipeline/03_load.py
+    ./run pipeline/01_download.py       # 1.3 GB
+    ./run pipeline/02_normalise.py      # writes data/questions.csv.gz and report.json
+    ./run pipeline/03_load.py
     read -rs DEEPINFRA_API_KEY && export DEEPINFRA_API_KEY      # paste the key, press Enter
-    sudo -E pq-run pipeline/04_embed.py check   # must say "Match"
-    sudo -E pq-run pipeline/04_embed.py run     # about $4; stops at $20
-    sudo pq-run pipeline/05_index.py            # uses 6 GB RAM while building (PQ_INDEX_MEM=... with sudo -E to change)
-    sudo pq-run tests/run_eval.py               # search quality and speed
+    ./run pipeline/04_embed.py check   # must say "Match"
+    ./run pipeline/04_embed.py run     # about $4; stops at $20
+    ./run pipeline/05_index.py            # uses 6 GB RAM while building (PQ_INDEX_MEM=... to change)
+    ./run tests/run_eval.py               # search quality and speed
 
 ## 3. Put it online
 
-Point a domain at the box. These steps assume nginx already serves ports 80 and 443. Then:
+One-time, with sudo, from your own account. Point `parliament-qs.whydidweevendothis.com` at the box first. These steps assume nginx already serves ports 80 and 443. Don't repeat the `cp` later, as it would undo certbot's changes.
 
-    sudo sed 's/YOUR.DOMAIN/questions.example.org/' deploy/nginx.conf | sudo tee /etc/nginx/sites-available/parliament-qs
+    sudo cp /srv/parliament-qs/deploy/nginx.conf /etc/nginx/sites-available/parliament-qs
     sudo ln -s ../sites-available/parliament-qs /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx
-    sudo apt install certbot python3-certbot-nginx && sudo certbot --nginx -d questions.example.org
+    sudo apt install certbot python3-certbot-nginx && sudo certbot --nginx -d parliament-qs.whydidweevendothis.com
 
 ## Use it
 
-    claude mcp add --transport http parliament https://questions.example.org/mcp
-    curl 'https://questions.example.org/search?q=metro+pune&date_from=2020-01-01'
+    claude mcp add --transport http parliament https://parliament-qs.whydidweevendothis.com/mcp
+    curl 'https://parliament-qs.whydidweevendothis.com/search?q=metro+pune&date_from=2020-01-01'
 
 REST docs are at `/docs`. In claude.ai, add the `/mcp` URL as a custom connector.
 
@@ -53,8 +60,10 @@ In SQL: `SELECT * FROM search_questions('metro pune', p_house => 'LS', p_from =>
 
 ## Operating
 
-- Logs: `journalctl -u pq-api -u pq-embedder`
-- Backup: `sudo -u pq pg_dump -Fc -p PORT parliament > parliament.dump`
+- Update, as `parliament` in `/srv/parliament-qs`: `git pull && deploy/update.sh`. Only if `deploy/setup.sh`, `deploy/*.service` or `db/admin.sql` changed, re-run setup with sudo too.
+- `parliament` can restart the services: `sudo systemctl restart pq-embedder pq-api`. That exact command is the only sudo it has.
+- Logs: `sudo journalctl -u pq-api -u pq-embedder`
+- Backup: as `parliament`, `pg_dump -Fc -p PORT parliament > ~/parliament.dump`
 - If the model server is down, searches fall back to keywords and say so in `search_mode`.
 - Tuning: if this Postgres is not shared with much else, `shared_buffers = 8GB` helps (needs a restart).
 
@@ -68,7 +77,7 @@ In SQL: `SELECT * FROM search_questions('metro pune', p_house => 'LS', p_from =>
 
     uv sync && tests/local_pg.sh EMPTY_DIR     # throwaway Postgres on port 55432 (macOS, Postgres.app)
     EMBEDDER_FAKE=1 uv run uvicorn app.embedder:app --port 8601 &
-    export PGHOST=/tmp PGPORT=55432 PGUSER=pq PGDATABASE=parliament
+    export PGHOST=/tmp PGPORT=55432 PGUSER=parliament PGDATABASE=parliament
     # needs data/sample: a few hundred source rows
     uv run python pipeline/02_normalise.py --sample && uv run python pipeline/03_load.py
     uv run python pipeline/04_embed.py run --provider local && PQ_INDEX_MEM=256MB uv run python pipeline/05_index.py

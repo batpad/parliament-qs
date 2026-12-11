@@ -1,4 +1,4 @@
-# Search checks, run on the full data: pq-run tests/run_eval.py
+# Search checks, run on the full data: ./run tests/run_eval.py
 # A result counts as relevant if its subject + snippet contains any of the `expect` words.
 - {q: "delays in Pune metro construction", expect: [metro, pune]}
 - {q: "farmers killing themselves because of debt", expect: [suicide, indebted, debt]}

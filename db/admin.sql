@@ -13,7 +13,7 @@ with urllib.request.urlopen(req, timeout=3) as r:
 $$;
 
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-GRANT CREATE, USAGE ON SCHEMA public TO pq;
+GRANT CREATE, USAGE ON SCHEMA public TO parliament;
 GRANT USAGE ON SCHEMA public TO pq_app;
 ALTER ROLE pq_app SET statement_timeout = '5s';
 ALTER ROLE pq_app SET default_transaction_read_only = on;

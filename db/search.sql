@@ -1,4 +1,4 @@
--- Run as role pq.  SELECT * FROM search_questions('metro pune', p_from => '2020-01-01');
+-- Run as role parliament.  SELECT * FROM search_questions('metro pune', p_from => '2020-01-01');
 SELECT '[1]'::vector;  -- loads pgvector, so that its hnsw.* settings exist below
 CREATE OR REPLACE FUNCTION search_questions(
   q text DEFAULT NULL, p_house text DEFAULT NULL, p_ministry text DEFAULT NULL, p_from date DEFAULT NULL, p_to date DEFAULT NULL,

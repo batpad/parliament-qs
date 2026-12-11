@@ -1,0 +1,6 @@
+#!/bin/bash
+# Run a project script on the server, as the parliament user:  ./run pipeline/03_load.py
+[ "$(id -un)" = parliament ] || { echo "run as the parliament user:  sudo -iu parliament"; exit 1; }
+cd "$(dirname "$0")" || exit 1
+set -a; . /etc/parliament-qs.env; set +a
+exec .venv/bin/python -u "$@"
