@@ -1,0 +1,15 @@
+[project]
+name = "parliament-qs"
+version = "0.1.0"
+description = "Indian parliament questions: Postgres search, REST API and MCP server"
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi", "uvicorn[standard]", "psycopg[binary,pool]", "mcp>=2,<3",
+  "numpy", "onnxruntime", "tokenizers", "huggingface-hub", "httpx", "pyarrow", "pyyaml",
+]
+[dependency-groups]
+dev = ["pytest", "duckdb"]
+[tool.uv]
+package = false

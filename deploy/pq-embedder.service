@@ -1,0 +1,23 @@
+[Unit]
+Description=Parliament questions: embedding model
+After=network.target
+[Service]
+User=pq_app
+WorkingDirectory=/opt/parliament-qs
+EnvironmentFile=/etc/parliament-qs.env
+ExecStart=/opt/parliament-qs/.venv/bin/uvicorn app.embedder:app --host 127.0.0.1 --port 8601 --no-access-log
+Restart=always
+RestartSec=3
+# leave CPU for everything else on this machine
+Environment=EMBEDDER_THREADS=4
+Nice=5
+MemoryMax=10G
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# no internet, loopback only
+IPAddressDeny=any
+IPAddressAllow=localhost
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+[Unit]
+Description=Parliament questions: API and MCP server
+After=network.target postgresql.service pq-embedder.service
+[Service]
+User=pq_app
+WorkingDirectory=/opt/parliament-qs
+EnvironmentFile=/etc/parliament-qs.env
+ExecStart=/opt/parliament-qs/.venv/bin/uvicorn app.api:app --host 127.0.0.1 --port 8600 --no-access-log --proxy-headers
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+# the Postgres socket lives in /run; no internet, loopback only
+IPAddressDeny=any
+IPAddressAllow=localhost
+[Install]
+WantedBy=multi-user.target

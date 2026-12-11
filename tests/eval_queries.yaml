@@ -1,0 +1,32 @@
+# Search checks, run on the full data: pq-run tests/run_eval.py
+# A result counts as relevant if its subject + snippet contains any of the `expect` words.
+- {q: "delays in Pune metro construction", expect: [metro, pune]}
+- {q: "farmers killing themselves because of debt", expect: [suicide, indebted, debt]}
+- {q: "PMAY Maharashtra", expect: [pmay, awas, housing]}
+- {q: "MGNREGA unpaid wages", expect: [mgnreg, nrega, wage]}
+- {q: "UAPA arrests", expect: [uapa, unlawful]}
+- {q: "air pollution in Delhi from stubble burning", expect: [stubble, pollution, crop residue]}
+- {q: "people dying while cleaning sewers", expect: [sewer, manual scaveng, septic]}
+- {q: "vacant teaching posts in central universities", expect: [vacan, universit]}
+- {q: "किसानों की आय दोगुनी", expect: [farmer, income, किसान, आय], note: "Hindi: doubling farmers' income"}
+- {q: "रेल दुर्घटना", expect: [accident, derail, रेल, दुर्घटना], note: "Hindi: train accidents"}
+- {q: "internet shutdowns in Kashmir", expect: [internet, shutdown, suspension]}
+- {q: "AFSPA", expect: [afspa, armed forces]}
+- {q: "cheetah deaths in Kuno", expect: [cheetah, kuno]}
+- {q: "malnutrition among tribal children", expect: [malnutrition, nutrition, tribal]}
+- {q: "banks writing off bad loans", expect: [npa, non-performing, written off, write off, write-off, loan]}
+- {q: "kendriya vidyalaya admission quota", expect: [kendriya, kv]}
+- {q: "oxygen shortage during second wave of covid", expect: [oxygen, covid]}
+- {q: "human elephant conflict", expect: [elephant]}
+- {q: "electoral bonds", expect: [electoral bond]}
+- {q: "groundwater contaminated with arsenic", expect: [arsenic, ground water, groundwater]}
+- {q: "new airport at Navi Mumbai", expect: [airport, navi mumbai]}
+- {q: "Rafale", expect: [rafale]}
+- {q: "fishermen arrested by Sri Lanka", expect: [fisherm, sri lanka]}
+- {q: "data protection law", expect: [data protection, privacy]}
+- {q: "railways", ministry: railways, house: RS, date_to: "1998-12-31", expect: [rail, train]}
+- {q: "vaccine", ministry: health, date_from: "2021-01-01", date_to: "2021-12-31", expect: [vaccin]}
+- {q: "dam safety", member: "Jairam Ramesh", expect: [dam, water, river]}
+- {q: "Bhopal gas tragedy compensation", expect: [bhopal]}
+- {q: "satellite launch failure", ministry: space, expect: [satellite, launch, isro]}
+- {q: "hostel for scheduled caste students", ministry: social justice, expect: [hostel, scheduled caste]}
